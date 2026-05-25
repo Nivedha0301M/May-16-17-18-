@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bank Exam Quiz</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+}
+
+/* ========================= */
+/* TIMER AREA */
+/* ========================= */
+
+#timer-container{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:#f4f6f9;
+    padding-bottom:10px;
+}
+
+#timer{
+    background:#222;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.timer-buttons{
+    text-align:center;
+}
+
+#pauseBtn,
+#resumeBtn{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    margin:5px;
+}
+
+#pauseBtn{
+    background:#ff9800;
+    color:white;
+}
+
+#resumeBtn{
+    background:#28a745;
+    color:white;
+}
+
+.question{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.question h3{
+    margin-bottom:15px;
+}
+
+.option{
+    display:block;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.option:hover{
+    background:#f0f0f0;
+}
+
+.selected{
+    background:#cfe2ff;
+    border:2px solid #0d6efd;
+}
+
+.mark-btn{
+    margin-top:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#ff9800;
+    color:white;
+}
+
+.marked{
+    background:#ffcc80 !important;
+}
+
+.review-marked{
+    background:#e0e0e0 !important;
+    border:2px solid #9e9e9e;
+}
+
+.clear-btn{
+    margin-top:10px;
+    margin-left:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#dc3545;
+    color:white;
+}
+
+.submit-btn{
+    width:100%;
+    padding:15px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:#28a745;
+    color:white;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+.result-box{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.review-btn{
+    padding:12px 20px;
+    margin-top:20px;
+    border:none;
+    border-radius:10px;
+    background:#007bff;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.review-question{
+    background:white;
+    padding:20px;
+    margin:20px 0;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+.unanswered{
+    color:orange;
+    font-weight:bold;
+}
+
+.correct-answer{
+    background:#d4edda;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.disabled-option{
+    pointer-events:none;
+    opacity:0.6;
+}
+
+.disabled-btn{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Bank Exam MCQ Quiz</h1>
+
+<!-- ========================= -->
+<!-- TIMER -->
+<!-- ========================= -->
+
+<div id="timer-container">
+
+    <div id="timer">
+        Time Left: 20:00
+    </div>
+
+    <div class="timer-buttons">
+
+        <button id="pauseBtn" onclick="pauseTimer()">
+            Pause
+        </button>
+
+        <button id="resumeBtn" onclick="resumeTimer()" disabled>
+            Resume
+        </button>
+
+    </div>
+
+</div>
+
+<div id="quiz"></div>
+
+<button class="submit-btn" onclick="submitQuiz()">
+Submit Quiz
+</button>
+
+</div>
+
+<script>
+
+// ===============================
+// QUESTIONS AREA
+// ===============================
+
+const questions = [
+
+{q:"The Cabinet Committee on Economic Affairs (CCEA) approved the Ahmedabad (Sarkhej)–Dholera Semi High-Speed Double-Line railway project in Gujarat. What is the total approved budget for the project?", options:["Rs.20,667 crore","Rs.30,167 crore","Rs.32,567 crore","Rs.34,267 crore"], answer:0},
+
+{q:"The Ahmedabad (Sarkhej)–Dholera Semi High-Speed Double-Line railway project approved by CCEA will cover a total distance of:", options:["124 km","134 km","144 km","154 km"], answer:1},
+
+{q:"The Ahmedabad–Dholera railway project is significant because it is India’s first railway project using indigenous semi high-speed technology capable of speeds up to:", options:["180 kmph","200 kmph","220 kmph","250 kmph"], answer:2},
+
+{q:"The Ahmedabad (Sarkhej)–Dholera Semi High-Speed Double-Line railway project has been approved in which state?", options:["Maharashtra","Gujarat","Rajasthan","Madhya Pradesh"], answer:1},
+
+{q:"The Union Cabinet approved an extension of Airports Authority of India (AAI) land lease to MIHAN India Limited (MIL) beyond which year?", options:["2030","2035","2039","2045"], answer:2},
+
+{q:"The extension of Airports Authority of India (AAI) land lease to MIHAN India Limited (MIL) is intended to enable GMR Nagpur International Airport Limited (GNIAL) to modernise which airport?", options:["Chhatrapati Shivaji Maharaj International Airport","Dr. Babasaheb Ambedkar International Airport","Devi Ahilyabai Holkar International Airport","Sardar Vallabhbhai Patel International Airport"], answer:1},
+
+{q:"India assumed the chairmanship of the Common Criteria Development Board (CCDB) during the 1st Quarter Meeting of the Common Criteria Recognition Arrangement (CCRA) held in:", options:["Seoul, South Korea","Singapore","Tokyo, Japan","Geneva, Switzerland"], answer:2},
+
+{q:"India’s chairmanship of the Common Criteria Development Board (CCDB) has been confirmed for a period of:", options:["One year","Two years","Three years","Five years"], answer:1},
+
+{q:"India became a member of the Common Criteria Recognition Arrangement (CCRA) on:", options:["16 September 2011","16 September 2012","16 September 2013","16 September 2014"], answer:2},
+
+{q:"Which state became the first in India to complete all priority areas identified under Deregulation Phase-I and Phase-II reforms?", options:["Gujarat","Karnataka","Tripura","Odisha"], answer:2},
+
+{q:"Deregulation Phase-I reforms launched in February 2025 covered how many priority areas?", options:["18","23","25","30"], answer:1},
+
+{q:"Deregulation Phase-II reforms launched in January 2026 covered how many priority areas?", options:["18","20","22","28"], answer:3},
+
+{q:"The Deregulation reforms completed by Tripura primarily aim to:", options:["Expand military infrastructure in border districts","Simplify land and urban governance processes while reducing regulatory burden","Promote private space technology investments","Create a separate industrial taxation framework"], answer:1},
+
+{q:"The Indian Army (IA) and Indian Navy (IN) signed a Memorandum of Association (MoA) on affiliation to strengthen inter-service cooperation in:", options:["Bengaluru, Karnataka","Mumbai, Maharashtra","New Delhi, Delhi","Visakhapatnam, Andhra Pradesh"], answer:2},
+
+{q:"The Memorandum of Association (MoA) between the Indian Army and Indian Navy was signed by Lieutenant General V.P.S. Kaushik and which senior naval officer?", options:["Vice Admiral Dinesh K. Tripathi","Vice Admiral Gurcharan Singh","Admiral R. Hari Kumar","Rear Admiral Vineet McCarty"], answer:1},
+
+{q:"The Kimberly Process (KP) Intersessional Meeting 2026 held in Mumbai focused primarily on which sector?", options:["Gold and bullion trade","Diamond trade and conflict diamond prevention","Rare earth mineral exploration","Offshore petroleum trade"], answer:1},
+
+{q:"The framework theme adopted during the Kimberly Process (KP) Intersessional Meeting 2026 was:", options:["Transparency and Sustainable Gem Trade","Natural Resources for Peaceful Growth","3Cs – Credibility, Compliance and Consumer Confidence","Responsible Mining Through Global Partnerships"], answer:2},
+
+{q:"The Ministry of AYUSH signed an MoU with Digital India BHASHINI Division (DIBD) to strengthen multilingual digital healthcare services using:", options:["Blockchain integration","Artificial Intelligence-powered language technologies","Satellite communication systems","Quantum cryptography networks"], answer:1},
+
+{q:"The Digital India BHASHINI Division (DIBD) functions under which ministry?", options:["Ministry of Communications","Ministry of Electronics and Information Technology (MeitY)","Ministry of AYUSH","Ministry of Health and Family Welfare"], answer:1},
+
+{q:"The MoU between Ministry of AYUSH and DIBD was signed under which programme?", options:["Ayushman Bharat Digital Mission","BHASHINI Rajyam Initiative & BHASHINI Sahyogi Program","BHASHINI Rajyam Initiative","BHASHINI Sahyogi Program"], answer:1},
+
+{q:"India’s first AI-powered combat aircraft “Kaal Bhairava” will be manufactured in which country?", options:["Israel","France","Portugal","United States of America"], answer:2},
+
+{q:"“Kaal Bhairava”, India’s AI-powered Unmanned Combat Aerial Vehicle (UCAV), is being developed by which Bengaluru-based company?", options:["Hindustan Aeronautics Limited (HAL)","Flying Wedge Defence & Aerospace (FWDA)","NewSpace Research & Technologies","Bharat Dynamics Limited (BDL)"], answer:1},
+
+{q:"Operation 777 associated with the AI-powered combat aircraft “Kaal Bhairava” aims to establish:", options:["Seven defence manufacturing hubs in India","Seven global headquarters across 77 countries","Seventy-seven drone bases across Asia","Seven AI testing facilities in Europe"], answer:1},
+
+{q:"“Kaal Bhairava” is reported to possess an operational endurance of more than:", options:["10 hours","20 hours","30 hours","40 hours"], answer:2},
+
+{q:"According to the Ministry of Commerce and Industry (MoC&I), EU emerged as the India’s ______ largest seafood export market in FY26.", options:["Largest","Second-largest","Third-largest","Fourth-largest"], answer:2},
+
+{q:"India’s seafood exports to the European Union (EU) reached approximately what value during FY26?", options:["USD 1.193 billion","USD 1.593 billion","USD 1.893 billion","USD 2.193 billion"], answer:1},
+
+{q:"India’s seafood exports to the European Union (EU) contributed nearly what percentage of total seafood export value and quantity?", options:["10.4%","14.9%","18.9%","22.5%"], answer:2},
+
+{q:"The United Nations (UN) launched the “Global Forest Goals (GFG) Report 2026” during which session of the United Nations Forum on Forests (UNFF)?", options:["19th session","20th session","21st session","22nd session"], answer:2},
+
+{q:"According to the UN’s GFG Report 2026, which category emerged as the major driver of global forest loss?", options:["Urbanisation","Mining activities","Fuelwood demand","Coastal infrastructure expansion"], answer:2},
+
+{q:"The “Global Forest Goals (GFG) Report 2026” was prepared by the United Nations Department of Economic and Social Affairs (UNDESA) along with:", options:["UNEP Secretariat","UNESCO Forestry Council","UNFF Secretariat","FAO Climate Division"], answer:2},
+
+{q:"According to the GFG Report 2026, global loss in primary forests stood at approximately:", options:["10 million hectares","12 million hectares","16 million hectares","20 million hectares"], answer:2},
+
+{q:"IDFC FIRST Bank launched the “Fixed Deposits (FD)-backed Business Multiplier Metal Credit Card” primarily for:", options:["Government employees and pensioners","Farmers and self-help groups","Founders, entrepreneurs, startups and business owners","Export-oriented manufacturing units only"], answer:2},
+
+{q:"The annual fee of the IDFC FIRST Bank Business Multiplier Metal Credit Card is waived on annual spending above:", options:["Rs.3 lakh","Rs.4 lakh","Rs.5 lakh","Rs.6 lakh"], answer:2},
+
+{q:"The IDFC FIRST Bank Business Multiplier Metal Credit Card offers interest-free credit for up to:", options:["30 days","45 days","60 days","90 days"], answer:1},
+
+{q:"ICICI Bank, in partnership with Visa, launched India’s first USD-denominated debit card for NRIs at:", options:["Mumbai International Financial Centre","GIFT City IFSC Banking Unit","Chennai Offshore Banking Hub","Bengaluru Digital Banking Zone"], answer:1},
+
+{q:"The USD-denominated debit card launched by ICICI Bank and Visa is specifically designed for:", options:["Resident Indian exporters","Indian students studying abroad","Non-Resident Indian (NRI) customers through IFSC Banking Unit (IBU) services","Foreign institutional investors only"], answer:2},
+
+{q:"The USD-denominated debit card launched by ICICI Bank offers zero mark-up fee on foreign exchange and Goods and Services Tax (GST) compared to previous:", options:["1.5% currency mark-up fee","2% currency mark-up fee","3.5% currency mark-up fee","5% currency mark-up fee"], answer:2},
+
+{q:"Morgan Stanley revised India’s GDP growth forecast for FY27 upward to:", options:["6.2%","6.5%","6.7%","7.0%"], answer:2},
+
+{q:"Morgan Stanley projected India’s GDP growth for FY28 at:", options:["6.5%","6.7%","7.0%","7.2%"], answer:2},
+
+{q:"According to Morgan Stanley’s latest Mid-Year Outlook for India, average inflation for FY27 is projected at:", options:["3.2%","4.7%","5.1%","6.0%"], answer:1},
+
+{q:"Larsen & Toubro Limited (L&T) entered into a strategic partnership with Exail Technologies for the development of:", options:["Hypersonic missile systems","Integrated coastal radar systems","Unmanned Mine Countermeasure (MCM) systems","Autonomous combat tanks"], answer:2},
+
+{q:"Under the strategic partnership between L&T and Exail Technologies, Exail will primarily serve as the:", options:["Financial consultant","Technology partner","Export facilitator","Naval logistics operator"], answer:1},
+
+{q:"Russia successfully tested the RS-28 Sarmat Intercontinental Ballistic Missile (ICBM) from which location?", options:["Kapustin Yar Cosmodrome","Baikonur Cosmodrome","Plesetsk Cosmodrome","Vostochny Launch Facility"], answer:2},
+
+{q:"The RS-28 Sarmat missile tested by Russia has been described by President Vladimir Putin as the world’s most powerful missile with a reported range exceeding:", options:["15,000 km","20,000 km","25,000 km","35,000 km"], answer:3},
+
+{q:"Veteran Communist Party of India (Marxist) [CPI(M)] leader and former MP Subhashini Ali passed away at the age of:", options:["79","80","81","82"], answer:2},
+
+{q:"Subhashini Ali, veteran CPI(M) leader and former Member of Parliament (MP), was notably associated with which constituency?", options:["Kanpur","Kolkata","Bengaluru Central","Alappuzha"], answer:1},
+
+{q:"International Day of Living Together in Peace is observed globally every year on:", options:["12 May","14 May","16 May","18 May"], answer:2},
+
+{q:"The 2026 theme of International Day of Living Together in Peace was:", options:["Peace Through Equality and Justice","Building Trust through Dialogue, Inclusion and Reconciliation","Together for Harmony and Sustainable Development","Global Unity through Cultural Understanding"], answer:1},
+
+{q:"Karnataka launched India’s first Integrated Portal for Monitoring NSQ Medicines and NDPS Drug Sales. Which department introduced the portal?", options:["Karnataka State Medical Council","Karnataka Drug Control Board","Food and Drug Administration (FDA) Department","Directorate of Health Intelligence and Monitoring"], answer:2},
+
+{q:"The integrated portal launched by Karnataka aims to track the sale of NSQ medicines and regulate which category of drugs under the NDPS Act?", options:["Anti-retroviral medicines","Biological vaccines","Psychotropic and narcotic drugs","Herbal and AYUSH formulations"], answer:2}
+
+];
+
+// ===============================
+// VARIABLES
+// ===============================
+
+let userAnswers = new Array(questions.length).fill(null);
+
+let markedForReview = new Array(questions.length).fill(false);
+
+let submitted = false;
+
+// ===============================
+// LOAD QUIZ
+// ===============================
+
+function loadQuiz(){
+
+    const quizDiv = document.getElementById("quiz");
+
+    questions.forEach((question,index)=>{
+
+        const qDiv = document.createElement("div");
+
+        qDiv.classList.add("question");
+
+        qDiv.id = `question_${index}`;
+
+        qDiv.innerHTML = `
+        <h3>Q${index+1}. ${question.q}</h3>
+        `;
+
+        question.options.forEach((option,optIndex)=>{
+
+            const opt = document.createElement("div");
+
+            opt.classList.add("option");
+
+            opt.innerText = option;
+
+            opt.onclick = ()=>selectOption(index,optIndex,opt);
+
+            opt.id = `q${index}_opt${optIndex}`;
+
+            qDiv.appendChild(opt);
+
+        });
+
+        // MARK BUTTON
+
+        const markBtn = document.createElement("button");
+
+        markBtn.innerText = "Mark For Review";
+
+        markBtn.classList.add("mark-btn");
+
+        markBtn.onclick = ()=>toggleMark(index,markBtn);
+
+        qDiv.appendChild(markBtn);
+
+        // CLEAR BUTTON
+
+        const clearBtn = document.createElement("button");
+
+        clearBtn.innerText = "Clear";
+
+        clearBtn.classList.add("clear-btn");
+
+        clearBtn.onclick = ()=>clearAnswer(index);
+
+        qDiv.appendChild(clearBtn);
+
+        quizDiv.appendChild(qDiv);
+
+    });
+
+}
+
+// ===============================
+// SELECT OPTION
+// ===============================
+
+function selectOption(qIndex,optIndex,element){
+
+    if(submitted) return;
+
+    userAnswers[qIndex] = optIndex;
+
+    const options = document.querySelectorAll(`[id^="q${qIndex}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+    element.classList.add("selected");
+
+}
+
+// ===============================
+// MARK FOR REVIEW
+// ===============================
+
+function toggleMark(index,button){
+
+    markedForReview[index] = !markedForReview[index];
+
+    const questionBox = document.getElementById(`question_${index}`);
+
+    if(markedForReview[index]){
+
+        button.classList.add("marked");
+
+        button.innerText = "Marked For Review";
+
+        questionBox.classList.add("review-marked");
+
+    }else{
+
+        button.classList.remove("marked");
+
+        button.innerText = "Mark For Review";
+
+        questionBox.classList.remove("review-marked");
+
+    }
+
+}
+
+// ===============================
+// CLEAR ANSWER
+// ===============================
+
+function clearAnswer(index){
+
+    if(submitted) return;
+
+    userAnswers[index] = null;
+
+    const options = document.querySelectorAll(`[id^="q${index}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+}
+
+// ===============================
+// SUBMIT QUIZ
+// ===============================
+
+function submitQuiz(){
+
+    if(submitted) return;
+
+    submitted = true;
+
+    clearInterval(timer);
+
+    let score = 0;
+
+    let correctCount = 0;
+    let wrongCount = 0;
+    let unansweredCount = 0;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        if(userAns === null){
+
+            unansweredCount++;
+
+        }
+        else if(userAns === question.answer){
+
+            score += 1;
+            correctCount++;
+
+        }
+        else{
+
+            score -= 0.25;
+            wrongCount++;
+
+        }
+
+    });
+
+    let attempted = correctCount + wrongCount;
+
+    let accuracy = attempted > 0
+    ? ((correctCount/attempted)*100).toFixed(2)
+    : 0;
+
+    document.body.innerHTML = `
+
+    <div class="container">
+
+        <div class="result-box">
+
+            <h1>Quiz Submitted ✅</h1>
+
+            <h2>Total Score: ${score.toFixed(2)}</h2>
+
+            <h3>Correct Answers: ${correctCount}</h3>
+
+            <h3>Wrong Answers: ${wrongCount}</h3>
+
+            <h3>Unanswered Questions: ${unansweredCount}</h3>
+
+            <h3>Accuracy: ${accuracy}%</h3>
+
+            <button class="review-btn" onclick="reviewAnswers()">
+            Review Answers
+            </button>
+
+            <div id="reviewSection"></div>
+
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+// ===============================
+// REVIEW ANSWERS
+// ===============================
+
+function reviewAnswers(){
+
+    const reviewSection = document.getElementById("reviewSection");
+
+    let html = `<h1 style="margin-top:40px;">Review Section</h1>`;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        let status = "";
+        let marks = "";
+
+        if(userAns === null){
+
+            status = `<span class="unanswered">Unanswered</span>`;
+            marks = `0 Marks`;
+
+        }
+        else if(userAns === question.answer){
+
+            status = `<span class="correct">Correct ✅</span>`;
+            marks = `+1 Mark`;
+
+        }
+        else{
+
+            status = `<span class="wrong">Wrong ❌</span>`;
+            marks = `-0.25 Mark`;
+
+        }
+
+        html += `
+
+        <div class="review-question">
+
+            <h3>Q${index+1}. ${question.q}</h3>
+
+            <p>${status}</p>
+
+            <p><b>Marks:</b> ${marks}</p>
+
+            <p>
+            <b>Your Answer:</b>
+            ${
+                userAns === null
+                ? "Not Attempted"
+                : question.options[userAns]
+            }
+            </p>
+
+            <div class="correct-answer">
+            <b>Correct Answer:</b>
+            ${question.options[question.answer]}
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    reviewSection.innerHTML = html;
+
+}
+
+// ===============================
+// TIMER
+// ===============================
+
+let time = 1200;
+
+let timer;
+
+let isPaused = false;
+
+function startTimer(){
+
+    timer = setInterval(()=>{
+
+        if(!isPaused){
+
+            let minutes = Math.floor(time/60);
+
+            let seconds = time%60;
+
+            document.getElementById("timer").innerText =
+            `Time Left: ${minutes}:${seconds < 10 ? '0'+seconds : seconds}`;
+
+            time--;
+
+            if(time < 0){
+
+                clearInterval(timer);
+
+                alert("Time is up! Quiz auto-submitted.");
+
+                submitQuiz();
+
+            }
+
+        }
+
+    },1000);
+
+}
+
+// ===============================
+// PAUSE TIMER
+// ===============================
+
+function pauseTimer(){
+
+    if(submitted) return;
+
+    isPaused = true;
+
+    document.getElementById("pauseBtn").disabled = true;
+
+    document.getElementById("resumeBtn").disabled = false;
+
+    // Disable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.add("disabled-option");
+    });
+
+    // Disable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = true;
+        btn.classList.add("disabled-btn");
+    });
+
+}
+// ===============================
+// RESUME TIMER
+// ===============================
+
+function resumeTimer(){
+
+    if(submitted) return;
+
+    isPaused = false;
+
+    document.getElementById("pauseBtn").disabled = false;
+
+    document.getElementById("resumeBtn").disabled = true;
+
+    // Enable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.remove("disabled-option");
+    });
+
+    // Enable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = false;
+        btn.classList.remove("disabled-btn");
+    });
+
+}
+// ===============================
+
+loadQuiz();
+
+startTimer();
+
+</script>
+
+</body>
+</html>
